@@ -316,14 +316,14 @@ function wordCard(word, ui) {
   const known = knownElsewhere(word);
   return html`<div class="card vocab-word">
     <div class="row top" style="gap:10px">
-      <div class="grow" style="display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px">
-        ${wordHeading(word, 'ja-m', 'font-size:1.6rem')}
-        <span class="small">${pos}</span>
+      <div class="grow">
+        <div class="row" style="flex-wrap:wrap;gap:4px 8px;align-items:flex-end">
+          ${wordHeading(word, 'ja-m', 'font-size:1.6rem')}
+          <button class="icon-btn" type="button" style="width:34px;height:34px" title="Say it" aria-label="Say it" ${ui.onClick(() => say(hiragana(word.r)))}>${icon('speaker')}</button>
+        </div>
+        <div class="small" style="margin-top:2px">${pos}</div>
       </div>
-      <div class="row-actions">
-        ${APP ? knownToggle(APP, ui, cardIdsOf(word)) : ''}
-        <button class="icon-btn" type="button" style="width:34px;height:34px" title="Say it" aria-label="Say it" ${ui.onClick(() => say(hiragana(word.r)))}>${icon('speaker')}</button>
-      </div>
+      ${APP ? knownToggle(APP, ui, cardIdsOf(word)) : ''}
     </div>
     ${known ? html`<p class="small known-note" style="color:var(--accent);font-weight:600;margin-top:4px">${known}</p>` : ''}
     ${meaningList(word.m)}

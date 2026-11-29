@@ -482,11 +482,11 @@ def mark_items_already_known(c):
     # Every "I already know this" button sits at the top right of its row.
     def check_top_right(label):
         bad = c.js("""[...document.querySelectorAll('.known-toggle')].filter((b) => {
-          const row = b.closest('.row');
+          const row = b.closest('.row.top') || b.closest('.row');
           if (!row) return true;
           const br = b.getBoundingClientRect();
           const rr = row.getBoundingClientRect();
-          return br.top - rr.top > 10 || br.left < rr.left + rr.width / 3;
+          return br.top - rr.top > 10 || rr.right - br.right > 4;
         }).length""")
         check(bad == 0, f'{label}: {bad} known-toggle button(s) not in top right')
 
