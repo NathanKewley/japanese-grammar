@@ -295,10 +295,12 @@ function renderBlock(block, ui, app) {
       return html`<p class="prose">${richText(block.text)}</p>`;
     case 'kana':
       return html`<div>
-        <div class="row" style="margin-bottom:6px;flex-wrap:wrap;gap:6px 10px">
+        <div class="row top" style="margin-bottom:6px;gap:10px">
           <div class="h3 grow">${block.title}</div>
-          ${numbersToggle(ui)}
-          ${knownToggle(app, ui, [block.cardId])}
+          <div class="row-actions">
+            ${numbersToggle(ui)}
+            ${knownToggle(app, ui, [block.cardId])}
+          </div>
         </div>
         <div class="wrap">${block.kana.map(([k, r]) => html`<div style="text-align:center">${bigDiagram(k, 76, ui)}<div class="small">${r}</div></div>`)}</div>
       </div>`;
@@ -322,10 +324,12 @@ function renderBlock(block, ui, app) {
         <div class="label" style="margin:10px 0 4px">Stroke by stroke</div>
         ${strokeSteps(k.char)}
         ${block.words.length ? html`<div class="label" style="margin:12px 0 2px">Words to write</div>
-          ${block.words.map((w) => html`<div class="row" style="align-items:baseline;padding:3px 0;flex-wrap:wrap;gap:4px 10px">
-            <span class="ja-m" lang="ja" style="font-size:1.3rem">${w.surface}</span>
-            <span lang="ja">${w.reading}</span>
-            <span class="small grow">${w.meaning}</span>
+          ${block.words.map((w) => html`<div class="row top" style="padding:4px 0;gap:10px">
+            <div class="grow" style="display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px">
+              <span class="ja-m" lang="ja" style="font-size:1.3rem">${w.surface}</span>
+              <span lang="ja">${w.reading}</span>
+              <span class="small">${w.meaning}</span>
+            </div>
             ${knownToggle(app, ui, [`word:${w.surface}`])}
           </div>`)}` : ''}
       </div>`;

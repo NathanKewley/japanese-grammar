@@ -479,8 +479,20 @@ def quiz_size(c):
 
 @test
 def mark_items_already_known(c):
+    # Every "I already know this" button sits at the top right of its row.
+    def check_top_right(label):
+        bad = c.js("""[...document.querySelectorAll('.known-toggle')].filter((b) => {
+          const row = b.closest('.row');
+          if (!row) return true;
+          const br = b.getBoundingClientRect();
+          const rr = row.getBoundingClientRect();
+          return br.top - rr.top > 10 || br.left < rr.left + rr.width / 3;
+        }).length""")
+        check(bad == 0, f'{label}: {bad} known-toggle button(s) not in top right')
+
     # Vocabulary: one word marked, so the quiz skips its cards.
     open_app(c, 'vocab/index.html#/section/v1.1')
+    check_top_right('vocab')
     c.js("vibeApp.model.unlockEarly(vibeApp.model.course.sectionById('v1.1'))")
     c.sleep(0.3)
     before = quiz_size(c)
@@ -514,14 +526,18 @@ def mark_items_already_known(c):
     c.sleep(0.4)
     check(not c.js(f"vibeApp.model.isMarkedKnown({json.dumps(first)})"), 'a review should clear the mark')
 
-    # Writing: a kana row.
+    # Writing: a kana row and a kanji lesson.
     open_app(c, 'writing/index.html#/section/l1.kana')
+    check_top_right('writing kana')
     before = quiz_size(c)
     c.click('I already know this', 0.4)
     check(quiz_size(c) == before - 1, 'a marked kana row should leave the quiz')
+    open_app(c, 'writing/index.html#/section/l2.kanji')
+    check_top_right('writing kanji')
 
     # Conjugation: a word in a lesson table.
     open_app(c, 'conjugation/index.html#/section/l2.learn')
+    check_top_right('conjugation')
     c.js("vibeApp.model.unlockEarly(vibeApp.model.course.sectionById('l2.learn'))")
     c.sleep(0.3)
     before = quiz_size(c)
@@ -529,6 +545,10 @@ def mark_items_already_known(c):
     check(quiz_size(c) == before - 2, 'a marked word should take both its forms out of the quiz')
     c.click('a.btn.block', 1)
     check(c.js("vibeApp.ui.screen.state.engine.total") == before - 2, 'the quiz itself should skip marked cards')
+
+    # Grammar: every grammar point card.
+    open_app(c, 'grammar-course/index.html#/section/g1')
+    check_top_right('grammar-course')
     no_errors(c)
 
 
