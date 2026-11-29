@@ -252,6 +252,7 @@ ruby rt {
 .row { display: flex; align-items: center; gap: 10px; }
 .row.top { align-items: flex-start; }
 .row > .grow { flex: 1; min-width: 0; }
+.row-actions { display: flex; flex: none; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 .wrap { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .chevron { color: var(--ink-faint); flex: none; }
@@ -777,6 +778,7 @@ button.chip { border: 1px solid var(--rule-strong); cursor: pointer; font: inher
 .piece rt { font-size: 0.55em; }
 .grammar-blank { display: inline-block; min-width: 3em; border-bottom: 2px solid var(--accent); text-align: center; color: var(--accent); }
 button.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.known-toggle { flex: none; white-space: nowrap; margin-left: auto; }
 .known-toggle svg { width: 14px; height: 14px; flex: none; }
 .icon-btn:disabled { opacity: .4; cursor: default; }
 

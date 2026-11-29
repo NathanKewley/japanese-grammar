@@ -290,7 +290,7 @@ const SITE_BACKUP_KEY = 'vibe.lastBackup';
 const SNOOZE_KEY = 'vibe.backupSnooze';
 const DAY = 86400000;
 /** A backup older than this is worth refreshing. */
-const STALE_DAYS = 14;
+const STALE_DAYS = 7;
 /** Days of study before the first nudge, so a quick look around doesn't trigger it. */
 const MIN_STUDY_DAYS = 3;
 
@@ -300,6 +300,12 @@ function readNumber(key) {
 
 function writeNumber(key, value) {
   try { localStorage.setItem(key, String(value)); } catch (e) { /* storage blocked */ }
+}
+
+function joinNames(ids) {
+  const list = ids.map((id) => NAMES[id]);
+  if (list.length <= 1) return list[0] || '';
+  return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
 }
 
 /**
@@ -312,17 +318,20 @@ function backupReminder(apps, allDays) {
   const snoozed = (readNumber(SNOOZE_KEY) || 0) > now;
   const site = readNumber(SITE_BACKUP_KEY);
   const studied = APPS.filter((id) => apps[id] && (apps[id].learned > 0 || apps[id].days.size > 0));
-  if (snoozed || allDays.size < MIN_STUDY_DAYS || !studied.length) { el.hidden = true; return; }
+  if (snoozed || !studied.length) { el.hidden = true; return; }
   const covered = studied.map((id) => [id, Math.max(site || 0, apps[id].lastBackup || 0) || null]);
   const never = covered.filter(([, t]) => t == null).map(([id]) => id);
   const oldest = covered.filter(([, t]) => t != null).reduce((m, [, t]) => Math.min(m, t), Infinity);
   const ageDays = oldest === Infinity ? null : Math.floor((now - oldest) / DAY);
+  const earliestAge = allDays.size ? dayNumber(dayKey(now)) - Math.min(...[...allDays].map(dayNumber)) : 0;
+  const stale = ageDays != null && ageDays >= STALE_DAYS;
+  if (!stale && allDays.size < MIN_STUDY_DAYS && earliestAge < STALE_DAYS) { el.hidden = true; return; }
   let message;
   if (never.length === studied.length) {
     message = "You haven't backed up your progress yet. It only lives in this browser, so save a copy now and then.";
   } else if (never.length) {
-    message = `${never.map((id) => NAMES[id]).join(' and ')} ${never.length === 1 ? "hasn't" : "haven't"} been backed up yet.`;
-  } else if (ageDays >= STALE_DAYS) {
+    message = `${joinNames(never)} ${never.length === 1 ? "hasn't" : "haven't"} been backed up yet.`;
+  } else if (stale) {
     message = `Your last backup was ${ageDays} days ago. Save a fresh copy so recent progress is safe too.`;
   } else {
     el.hidden = true;

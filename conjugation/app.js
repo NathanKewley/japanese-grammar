@@ -503,9 +503,11 @@ function renderBlock(block, ui, app) {
         <div class="h3" style="margin-bottom:8px">Examples</div>
         <div class="stack">
           ${block.words.filter((w) => block.forms.some((f) => w.forms[f.key])).map((w) => html`<div class="card">
-            <div class="row" style="flex-wrap:wrap;align-items:flex-end;gap:4px 10px">
-              <span class="ja-m" style="font-size:1.3rem">${furigana(w.segments)}</span>
-              <span class="small grow">${w.meaning} · ${w.kindLabel}</span>
+            <div class="row top" style="gap:10px">
+              <div class="grow" style="display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px">
+                <span class="ja-m" style="font-size:1.3rem">${furigana(w.segments)}</span>
+                <span class="small">${w.meaning} · ${w.kindLabel}</span>
+              </div>
               ${knownToggle(app, ui, block.forms.map((f) => `conj:${w.surface}:${f.key}`).filter((id) => app.model.course.sectionCard(id)))}
             </div>
             <div style="margin-top:6px">

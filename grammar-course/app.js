@@ -194,7 +194,7 @@ function linksHtml(entry) {
 function pointCardHtml(entry, ui) {
   const examples = C.flattenExamples(entry).slice(0, 2);
   return html`<div class="card" id="${entry.id}">
-    <div class="row" style="align-items:flex-start;gap:8px;flex-wrap:wrap">
+    <div class="row top" style="gap:10px">
       <div class="grow">
         <div class="h2" lang="ja" style="margin:0">${entry.pattern}</div>
         <div class="h3" style="margin-top:2px">${entry.title}</div>
