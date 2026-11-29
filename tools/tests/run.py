@@ -966,6 +966,13 @@ def landing_glance_chart_and_backup_reminder(c):
     c.click('[data-reminder="later"]', 0.4)
     open_app(c, 'index.html', 2)
     check(c.js("document.getElementById('backupReminder').hidden"), 'Remind me later should hide it on reload')
+    c.js("localStorage.removeItem('vibe.backupSnooze'); localStorage.setItem('vibe.lastBackup', String(Date.now() - 6 * 86400000));")
+    open_app(c, 'index.html', 2)
+    check(c.js("document.getElementById('backupReminder').hidden"), 'a backup from 6 days ago should not trigger the reminder')
+    c.js("localStorage.setItem('vibe.lastBackup', String(Date.now() - 7 * 86400000));")
+    open_app(c, 'index.html', 2)
+    reminder = c.js("document.getElementById('backupReminder').hidden ? '' : document.getElementById('backupReminder').innerText")
+    check('7 days ago' in reminder, f'a backup from 7 days ago should trigger the reminder, got {reminder!r}')
     no_errors(c)
 
 
